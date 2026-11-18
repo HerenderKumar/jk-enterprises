@@ -30,32 +30,11 @@ form.addEventListener('submit',event=>{
 $('.menu').addEventListener('click',()=>{const isOpen=$('#navigation').classList.toggle('open');$('.menu').setAttribute('aria-expanded',String(isOpen));$('.menu').setAttribute('aria-label',isOpen?'Close navigation':'Open navigation');});
 $('#navigation').addEventListener('click',event=>{if(event.target.closest('a')){$('#navigation').classList.remove('open');$('.menu').setAttribute('aria-expanded','false');$('.menu').setAttribute('aria-label','Open navigation');}});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){$('#navigation').classList.remove('open');$('.menu').setAttribute('aria-expanded','false');}});
-const zones={chilled:{label:'CHILLED STORAGE',temperature:'+2° to +8°C'},frozen:{label:'FROZEN STORAGE',temperature:'−18° to −25°C'},fresh:{label:'FRESH PRODUCE',temperature:'Crop-specific'}};
-let activeZone='chilled', model;
-function setZone(zone){activeZone=zone;$('#zone-label').textContent=zones[zone].label;$('#zone-temp').textContent=zones[zone].temperature;document.querySelectorAll('[data-zone]').forEach(button=>{const active=button.dataset.zone===zone;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});model?.setZone(zone);}
-document.querySelectorAll('[data-zone]').forEach(button=>button.addEventListener('click',()=>setZone(button.dataset.zone)));
-document.querySelectorAll('[data-service]').forEach(button=>button.addEventListener('click',()=>{setZone(button.dataset.service);openEnquiry(button.dataset.service);}));
-import('./scene.js').then(({createScene})=>{model=createScene($('#scene'));model.setZone(activeZone);$('#scene-status').remove();}).catch(error=>{console.error('3D scene unavailable:',error);$('#scene-status').textContent='The interactive model is unavailable on this device. Explore our storage categories below.';document.querySelectorAll('.lab-actions button,.scene-controls button,.hotspot,.focus-options button,#pallet-load,#reset-explorer').forEach(button=>button.disabled=true);});
-
-const experienceDialog=$('#experience-dialog');
-const facility=$('#facility');
-const facilityAnchor=document.createComment('facility position');
-facility.before(facilityAnchor);
-let experienceReturnFocus;
-function openExperience(){
-  experienceReturnFocus=document.activeElement;
-  experienceDialog.append(facility);
-  experienceDialog.showModal();
-  document.body.classList.add('dialog-open');
-  $('.close-experience').focus();
-  model?.resize();
-}
-document.querySelectorAll('.open-experience').forEach(button=>button.addEventListener('click',openExperience));
-$('.close-experience').addEventListener('click',()=>experienceDialog.close());
-experienceDialog.addEventListener('close',()=>{facilityAnchor.after(facility);document.body.classList.remove('dialog-open');model?.resize();experienceReturnFocus?.focus();});
+if ($('#facility')) import('./facility-ui.js');
+document.querySelectorAll('[data-service]').forEach(button=>button.addEventListener('click',()=>{openEnquiry(button.dataset.service);}));
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 document.querySelectorAll('.service-card').forEach(card=>{
   card.addEventListener('pointermove',event=>{if(reducedMotion.matches||event.pointerType==='touch')return;const rect=card.getBoundingClientRect();const x=(event.clientX-rect.left)/rect.width-.5;const y=(event.clientY-rect.top)/rect.height-.5;card.style.transform=`perspective(900px) rotateX(${-y*6}deg) rotateY(${x*8}deg) translateY(-5px)`;});
   card.addEventListener('pointerleave',()=>card.style.transform='');
 });
-import('./products.js').then(({createProductScenes})=>createProductScenes()).catch(error=>console.warn('Product models unavailable:',error));
+if ($('.service-card')) import('./products.js').then(({createProductScenes})=>createProductScenes()).catch(error=>console.warn('Product models unavailable:',error));

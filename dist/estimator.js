@@ -6,6 +6,17 @@ const fieldContainer = document.querySelector('#room-fields');
 const result = document.querySelector('#estimate-result');
 const dimensions = ['Length', 'Breadth', 'Height'];
 const roomFields = [];
+const sharedRoom = createRoom(1);
+const modeGroup = document.querySelector('#size-mode');
+const dimensionHelp = document.querySelector('#dimension-help');
+let previousMode = 'same';
+
+function copyDimensions(source, destination) {
+  const values = Array.from(source.querySelectorAll('input'), input => input.value);
+  destination.querySelectorAll('input').forEach((input, index) => {
+    input.value = values[index];
+  });
+}
 const currency = new Intl.NumberFormat('en-IN', {
   style: 'currency', currency: 'INR', maximumFractionDigits: 0, minimumFractionDigits: 0
 });
@@ -37,19 +48,38 @@ function createRoom(number) {
 function syncRooms() {
   if (!roomCount.validity.valid) return;
   const count = roomCount.valueAsNumber;
-  while (roomFields.length < count) roomFields.push(createRoom(roomFields.length + 1));
-  fieldContainer.replaceChildren(...roomFields.slice(0, count));
+  const same = form.elements.sizeMode.value === 'same';
+  modeGroup.hidden = count === 1;
+  if (same) {
+    if (previousMode === 'different') copyDimensions(roomFields[0], sharedRoom);
+    sharedRoom.querySelector('legend').textContent = count === 1 ? 'Room 1' : 'Dimensions for all ' + count + ' rooms';
+    dimensionHelp.textContent = count === 1 ? 'Enter the inside dimensions in feet.' : 'Enter the inside dimensions once. They apply to every room.';
+    fieldContainer.replaceChildren(sharedRoom);
+  } else {
+    while (roomFields.length < count) {
+      const fields = createRoom(roomFields.length + 1);
+      copyDimensions(sharedRoom, fields);
+      roomFields.push(fields);
+    }
+    dimensionHelp.textContent = 'Enter the inside dimensions in feet, in the order the rooms sit side by side.';
+    fieldContainer.replaceChildren(...roomFields.slice(0, count));
+  }
+  previousMode = same ? 'same' : 'different';
 }
 
 syncRooms();
 roomCount.addEventListener('input', syncRooms);
+modeGroup.addEventListener('change', syncRooms);
 form.addEventListener('input', () => result.replaceChildren());
 form.addEventListener('submit', event => {
   event.preventDefault();
-  const rooms = Array.from(fieldContainer.children, fields => {
+  const dimensionsByRoom = Array.from(fieldContainer.children, fields => {
     const [length, breadth, height] = Array.from(fields.querySelectorAll('input'), input => input.valueAsNumber);
     return { length, breadth, height };
   });
+  const rooms = form.elements.sizeMode.value === 'same'
+    ? Array.from({ length: roomCount.valueAsNumber }, () => ({ ...dimensionsByRoom[0] }))
+    : dimensionsByRoom;
   try {
     const total = estimateInstallation(rooms, Number(form.elements.panel.value));
     const panel = document.createElement('p');

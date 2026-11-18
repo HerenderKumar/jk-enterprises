@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#edf5f8"><meta name="description" content="J& K Enterprises — cold storage, considered from every angle. Explore an interactive 3D warehouse and plan your storage requirements.">
+<title>Installation estimate | J&amp;K Enterprises</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module" src="./app.js"></script>
+<script type="module" src="./estimator.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header wrap"><a class="brand" href="./" aria-label="J and K Enterprises home"><span class="brand-symbol">✳</span><span>J&K <strong>Enterprises</strong><small>COLD STORAGE & CARE</small></span></a><nav aria-label="Main navigation" id="navigation"><a href="./solutions.html">Our solutions</a><a href="./facility.html">The facility</a><a href="./process.html">How it works</a><a href="./estimate.html" aria-current="page">Installation estimate</a></nav><button class="button small dark enquire">Let’s talk storage <span>↗</span></button><button class="menu" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation">☰</button></header>
+<main id="main"><section class="wrap section estimator" id="estimate" aria-labelledby="estimate-title">
+  <div class="estimate-intro"><h1 class="page-title" id="estimate-title">Estimate your installation.</h1><p>Plan your cold rooms and get a total for insulated panels and refrigeration machines.</p></div>
+  <form id="installation-form">
+    <div class="estimate-settings"><label>Number of rooms<input id="room-count" type="number" min="1" max="100" value="1" step="1" required></label>
+    <label>Panel thickness<select name="panel"><option value="60">60 mm</option><option value="80">80 mm</option></select></label></div>
+    <fieldset id="size-mode" hidden><legend>Room sizes</legend>
+      <label><input type="radio" name="sizeMode" value="same" checked>Same size</label>
+      <label><input type="radio" name="sizeMode" value="different">Different sizes</label>
+    </fieldset>
+    <p class="layout-help" id="dimension-help">Enter the inside dimensions in feet, in the order the rooms sit side by side.</p>
+    <div id="room-fields"></div>
+    <button type="submit" class="button dark">Calculate installation estimate <span aria-hidden="true">→</span></button>
+    <div id="estimate-result" role="status" aria-live="polite"></div>
+  </form>
+</section></main><footer class="wrap footer"><a class="brand" href="./"><span class="brand-symbol">✳</span><span>J&K <strong>Enterprises</strong><small>COLD STORAGE & CARE</small></span></a><p>Freshness, preserved.</p><span>© <span id="year">2026</span> J& K Enterprises</span><a href="#main">Back to top ↑</a></footer>
+<dialog id="enquiry"><form id="enquiry-form"><button class="dialog-close" type="button" aria-label="Close enquiry">×</button><p class="eyebrow">LET’S MAKE ROOM</p><h2>Your storage,<br>your way.</h2><p class="dialog-intro">Create a storage brief to share with J& K Enterprises. Your details stay in your browser; this form does not send an enquiry.</p><div class="form-grid"><label>Your name<input name="name" autocomplete="name" required maxlength="100" placeholder="Full name"></label><label>Business name<input name="business" autocomplete="organization" maxlength="120" placeholder="Company or farm"></label><label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@company.com"></label><label>Storage category<select name="category"><option value="fresh">Fresh produce</option><option value="chilled">Chilled goods</option><option value="frozen">Frozen goods</option><option value="other">Help me decide</option></select></label><label>Approximate quantity<input name="quantity" required maxlength="100" placeholder="e.g. 20 pallets / 5 tonnes"></label><label>Preferred arrival date<input name="date" type="date" required></label></div><label>Anything else we should know?<textarea name="notes" rows="3" maxlength="2000" placeholder="Products, storage duration, required temperature…"></textarea></label><button class="button dark form-submit" type="submit">Download my storage brief <span>↓</span></button><p class="form-status" role="status" aria-live="polite"></p></form></dialog>
+</body></html>
