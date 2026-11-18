@@ -1,12 +1,12 @@
-const PANEL_RATES = new Map([[60, 1800], [80, 2100]]);
+const PANEL_RATES = new Map([[60, 1850], [80, 2100]]);
 const MACHINES = [
-  { tons: 3, price: 103500 },
+  { tons: 3, price: 135000 },
   { tons: 5, price: 220000 }
 ];
 const DOOR_AREA_FT2 = 6 * 3;
 
 function refrigerationPrice(room) {
-  const requiredTons = room.length * room.height / 100;
+  const requiredTons = room.length * room.breadth / 100;
   const choices = MACHINES.map(machine => {
     const count = Math.max(1, Math.ceil(requiredTons / machine.tons));
     return { capacity: count * machine.tons, cost: count * machine.price };
@@ -28,17 +28,18 @@ export function estimateInstallation(rooms, thickness) {
       throw new Error(`Room ${index + 1} must fit a door 6 ft high and 3 ft wide.`);
     }
     const horizontalArea = length * breadth;
-    const lengthwiseArea = length * height;
+    const sideWalls = 2 * length * height;
     const endWalls = 2 * breadth * height;
-    panelArea += horizontalArea + lengthwiseArea + endWalls - DOOR_AREA_FT2;
+    panelArea += horizontalArea + sideWalls + endWalls - DOOR_AREA_FT2;
     if (index > 0) {
-      // Adjacent rooms meet along their breadth and share only the overlapping wall.
+      // Adjacent rooms meet along their length and share only the overlapping wall.
       const neighbor = rooms[index - 1];
-      panelArea -= Math.min(breadth, neighbor.breadth) * Math.min(height, neighbor.height);
+      panelArea -= Math.min(length, neighbor.length) * Math.min(height, neighbor.height);
     }
     equipment += refrigerationPrice(room);
   }
-  const total = panelArea / 10.76 * PANEL_RATES.get(thickness) * 1.18 + equipment;
+  const billableSquareMetres = Math.ceil(panelArea / 10.76);
+  const total = billableSquareMetres * PANEL_RATES.get(thickness) * 1.18 + equipment;
   if (!Number.isSafeInteger(Math.round(total))) throw new Error('Check the room dimensions and try again.');
   return total;
 }
