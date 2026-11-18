@@ -6,7 +6,7 @@ const MACHINES = [
 const DOOR_AREA_FT2 = 6 * 3;
 
 function refrigerationPrice(room) {
-  const requiredTons = room.length * room.breadth / 100;
+  const requiredTons = room.length * room.height / 100;
   const choices = MACHINES.map(machine => {
     const count = Math.max(1, Math.ceil(requiredTons / machine.tons));
     return { capacity: count * machine.tons, cost: count * machine.price };
