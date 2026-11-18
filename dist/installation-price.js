@@ -27,7 +27,10 @@ export function estimateInstallation(rooms, thickness) {
     if (height < 6 || Math.max(length, breadth) < 3) {
       throw new Error(`Room ${index + 1} must fit a door 6 ft high and 3 ft wide.`);
     }
-    panelArea += 2 * length * breadth + 2 * (length + breadth) * height - DOOR_AREA_FT2;
+    const horizontalArea = length * breadth;
+    const lengthwiseArea = length * height;
+    const endWalls = 2 * breadth * height;
+    panelArea += horizontalArea + lengthwiseArea + endWalls - DOOR_AREA_FT2;
     if (index > 0) {
       // Adjacent rooms meet along their breadth and share only the overlapping wall.
       const neighbor = rooms[index - 1];
