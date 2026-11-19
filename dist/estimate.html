@@ -18,6 +18,12 @@
   <form id="installation-form">
     <div class="estimate-settings"><label>Number of rooms<input id="room-count" type="number" min="1" max="100" value="1" step="1" required></label>
     <label>Panel thickness<select name="panel"><option value="60">60 mm</option><option value="80">80 mm</option></select></label></div>
+    <div id="room-layout-field" hidden>
+      <label>Room layout<select name="roomLayout">
+        <option value="connected">Side by side with shared walls</option>
+        <option value="separate">Separate rooms with their own walls</option>
+      </select></label>
+    </div>
     <fieldset id="size-mode" hidden><legend>Room sizes</legend>
       <label><input type="radio" name="sizeMode" value="same" checked>Same size</label>
       <label><input type="radio" name="sizeMode" value="different">Different sizes</label>

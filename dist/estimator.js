@@ -8,6 +8,8 @@ const dimensions = ['Length', 'Breadth', 'Height'];
 const roomFields = [];
 const sharedRoom = createRoom(1);
 const modeGroup = document.querySelector('#size-mode');
+const layoutField = document.querySelector('#room-layout-field');
+const roomLayout = form.elements.roomLayout;
 const dimensionHelp = document.querySelector('#dimension-help');
 let previousMode = 'same';
 
@@ -50,6 +52,7 @@ function syncRooms() {
   const count = roomCount.valueAsNumber;
   const same = form.elements.sizeMode.value === 'same';
   modeGroup.hidden = count === 1;
+  layoutField.hidden = count === 1;
   if (same) {
     if (previousMode === 'different') copyDimensions(roomFields[0], sharedRoom);
     sharedRoom.querySelector('legend').textContent = count === 1 ? 'Room 1' : 'Dimensions for all ' + count + ' rooms';
@@ -61,7 +64,9 @@ function syncRooms() {
       copyDimensions(sharedRoom, fields);
       roomFields.push(fields);
     }
-    dimensionHelp.textContent = 'Enter the inside dimensions in feet, in the order the rooms sit side by side.';
+    dimensionHelp.textContent = roomLayout.value === 'connected' && count > 1
+      ? 'Enter the inside dimensions in feet, in the order the rooms sit side by side.'
+      : 'Enter the inside dimensions of each room in feet.';
     fieldContainer.replaceChildren(...roomFields.slice(0, count));
   }
   previousMode = same ? 'same' : 'different';
@@ -70,6 +75,7 @@ function syncRooms() {
 syncRooms();
 roomCount.addEventListener('input', syncRooms);
 modeGroup.addEventListener('change', syncRooms);
+roomLayout.addEventListener('change', syncRooms);
 form.addEventListener('input', () => result.replaceChildren());
 form.addEventListener('submit', event => {
   event.preventDefault();
@@ -81,7 +87,7 @@ form.addEventListener('submit', event => {
     ? Array.from({ length: roomCount.valueAsNumber }, () => ({ ...dimensionsByRoom[0] }))
     : dimensionsByRoom;
   try {
-    const total = estimateInstallation(rooms, Number(form.elements.panel.value));
+    const total = estimateInstallation(rooms, Number(form.elements.panel.value), roomLayout.value);
     const panel = document.createElement('p');
     panel.className = 'estimate-total';
     const label = document.createElement('span');

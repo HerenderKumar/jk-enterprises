@@ -15,8 +15,9 @@ function refrigerationPrice(room) {
   return choices[0].cost;
 }
 
-export function estimateInstallation(rooms, thickness) {
+export function estimateInstallation(rooms, thickness, layout = 'connected') {
   if (!rooms.length || !PANEL_RATES.has(thickness)) throw new Error('Choose a room count and panel thickness.');
+  if (layout !== 'connected' && layout !== 'separate') throw new Error('Choose the room layout.');
   let panelArea = 0;
   let equipment = 0;
   for (const [index, room] of rooms.entries()) {
@@ -31,7 +32,7 @@ export function estimateInstallation(rooms, thickness) {
     const sideWalls = 2 * length * height;
     const endWalls = 2 * breadth * height;
     panelArea += horizontalArea + sideWalls + endWalls - DOOR_AREA_FT2;
-    if (index > 0) {
+    if (layout === 'connected' && index > 0) {
       // Adjacent rooms meet along their length and share only the overlapping wall.
       const neighbor = rooms[index - 1];
       panelArea -= Math.min(length, neighbor.length) * Math.min(height, neighbor.height);
