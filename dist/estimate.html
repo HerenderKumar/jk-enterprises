@@ -33,6 +33,16 @@
     <button type="submit" class="button dark">Calculate installation estimate <span aria-hidden="true">→</span></button>
     <div id="estimate-result" role="status" aria-live="polite"></div>
   </form>
+  <section class="room-preview" aria-labelledby="preview-title">
+    <header><h2 id="preview-title">Your room layout</h2><span id="preview-summary"></span></header>
+    <div id="preview-stage"><p id="preview-placeholder">Enter the room dimensions to see your 3D layout.</p></div>
+    <div id="preview-details" hidden>
+      <div class="preview-controls"><label>View<select id="preview-room" aria-label="Choose room view"></select></label>
+      <button type="button" id="preview-angle">Top view</button><button type="button" id="preview-fit">Fit view</button></div>
+      <p id="preview-spec" aria-live="polite"></p>
+      <p class="preview-caption">Drag to rotate · pinch or scroll to zoom. Machine positions are illustrative.</p>
+    </div>
+  </section>
 </section></main><footer class="wrap footer"><a class="brand" href="./"><span class="brand-symbol">✳</span><span>J&K <strong>Enterprises</strong><small>COLD STORAGE & CARE</small></span></a><p>Freshness, preserved.</p><span>© <span id="year">2026</span> J& K Enterprises</span><a href="#main">Back to top ↑</a></footer>
 <dialog id="enquiry"><form id="enquiry-form"><button class="dialog-close" type="button" aria-label="Close enquiry">×</button><p class="eyebrow">LET’S MAKE ROOM</p><h2>Your storage,<br>your way.</h2><p class="dialog-intro">Create a storage brief to share with J& K Enterprises. Your details stay in your browser; this form does not send an enquiry.</p><div class="form-grid"><label>Your name<input name="name" autocomplete="name" required maxlength="100" placeholder="Full name"></label><label>Business name<input name="business" autocomplete="organization" maxlength="120" placeholder="Company or farm"></label><label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@company.com"></label><label>Storage category<select name="category"><option value="fresh">Fresh produce</option><option value="chilled">Chilled goods</option><option value="frozen">Frozen goods</option><option value="other">Help me decide</option></select></label><label>Approximate quantity<input name="quantity" required maxlength="100" placeholder="e.g. 20 pallets / 5 tonnes"></label><label>Preferred arrival date<input name="date" type="date" required></label></div><label>Anything else we should know?<textarea name="notes" rows="3" maxlength="2000" placeholder="Products, storage duration, required temperature…"></textarea></label><button class="button dark form-submit" type="submit">Download my storage brief <span>↓</span></button><p class="form-status" role="status" aria-live="polite"></p></form></dialog>
 </body></html>

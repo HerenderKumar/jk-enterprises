@@ -5,14 +5,14 @@ const MACHINES = [
 ];
 const DOOR_AREA_FT2 = 6 * 3;
 
-function refrigerationPrice(room) {
+export function selectRefrigeration(room) {
   const requiredTons = room.length * room.breadth / 100;
   const choices = MACHINES.map(machine => {
     const count = Math.max(1, Math.ceil(requiredTons / machine.tons));
-    return { capacity: count * machine.tons, cost: count * machine.price };
+    return { tons: machine.tons, count, capacity: count * machine.tons, cost: count * machine.price };
   });
   choices.sort((a, b) => a.capacity - b.capacity || b.cost - a.cost);
-  return choices[0].cost;
+  return choices[0];
 }
 
 export function estimateInstallation(rooms, thickness, layout = 'connected') {
@@ -37,7 +37,7 @@ export function estimateInstallation(rooms, thickness, layout = 'connected') {
       const neighbor = rooms[index - 1];
       panelArea -= Math.min(length, neighbor.length) * Math.min(height, neighbor.height);
     }
-    equipment += refrigerationPrice(room);
+    equipment += selectRefrigeration(room).cost;
   }
   const billableSquareMetres = Math.ceil(panelArea / 10.76);
   const total = billableSquareMetres * PANEL_RATES.get(thickness) * 1.18 + equipment;

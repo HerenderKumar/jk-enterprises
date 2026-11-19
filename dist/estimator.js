@@ -77,15 +77,48 @@ roomCount.addEventListener('input', syncRooms);
 modeGroup.addEventListener('change', syncRooms);
 roomLayout.addEventListener('change', syncRooms);
 form.addEventListener('input', () => result.replaceChildren());
-form.addEventListener('submit', event => {
-  event.preventDefault();
+function readRooms() {
   const dimensionsByRoom = Array.from(fieldContainer.children, fields => {
     const [length, breadth, height] = Array.from(fields.querySelectorAll('input'), input => input.valueAsNumber);
     return { length, breadth, height };
   });
-  const rooms = form.elements.sizeMode.value === 'same'
+  return form.elements.sizeMode.value === 'same'
     ? Array.from({ length: roomCount.valueAsNumber }, () => ({ ...dimensionsByRoom[0] }))
     : dimensionsByRoom;
+}
+
+let previewModule;
+let previewRevision = 0;
+let timer;
+function schedulePreview() {
+  const revision = ++previewRevision;
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    const rooms = roomCount.validity.valid && form.checkValidity() ? readRooms() : [];
+    const thickness = Number(form.elements.panel.value);
+    const layout = roomLayout.value;
+    let valid = rooms.length > 0;
+    if (valid) {
+      try { estimateInstallation(rooms, thickness, layout); } catch { valid = false; }
+    }
+    if (!valid && !previewModule) return;
+    previewModule ??= import('./room-preview.js');
+    try {
+      const preview = await previewModule;
+      if (revision === previewRevision) preview.showLayout(valid ? rooms : [], thickness, layout);
+    } catch {
+      document.querySelector('#preview-placeholder').textContent = 'The 3D preview is unavailable on this device.';
+    }
+  }, 160);
+}
+
+form.addEventListener('input', schedulePreview);
+form.addEventListener('change', schedulePreview);
+schedulePreview();
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const rooms = readRooms();
   try {
     const total = estimateInstallation(rooms, Number(form.elements.panel.value), roomLayout.value);
     const panel = document.createElement('p');
