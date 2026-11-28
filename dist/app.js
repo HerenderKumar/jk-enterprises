@@ -53,17 +53,3 @@ if (explorer) {
 }
 document.querySelectorAll('[data-service]').forEach(button=>button.addEventListener('click',()=>{openEnquiry(button.dataset.service);}));
 
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-document.querySelectorAll('.gateway').forEach(link => {
-  link.addEventListener('click', event => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
-        event.shiftKey || event.altKey || reducedMotion.matches) return;
-    event.preventDefault();
-    if (link.classList.contains('entering')) return;
-    link.classList.add('entering');
-    window.setTimeout(() => location.assign(link.href), 320);
-  });
-});
-window.addEventListener('pageshow', () => {
-  document.querySelectorAll('.gateway.entering').forEach(link => link.classList.remove('entering'));
-});

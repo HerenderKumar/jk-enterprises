@@ -5,7 +5,7 @@ export function createScene(container) {
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.8));
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
   container.appendChild(renderer.domElement);
   renderer.domElement.setAttribute('aria-hidden','true');
   const camera=new THREE.PerspectiveCamera(34,1,.1,100);
@@ -19,7 +19,7 @@ export function createScene(container) {
   controls.touches.ONE=THREE.TOUCH.ROTATE;
   const world=new THREE.Group();scene.add(world);
   const mat=(color,props={})=>new THREE.MeshStandardMaterial({color,roughness:.75,metalness:.03,...props});
-  const white=mat('#e9f2f2'), pale=mat('#c6dadd'), steel=mat('#505d68',{metalness:.52,roughness:.36}), dark=mat('#244b59'), concrete=mat('#858e92',{roughness:.92}), wood=mat('#ae8659'), crate=mat('#70a5a9');
+  const white=mat('#e9f2f2'), pale=mat('#c6dadd'), steel=mat('#487783'), dark=mat('#244b59'), concrete=mat('#bdd0d3'), wood=mat('#a89571'), crate=mat('#70a5a9');
   function box(w,h,d,x,y,z,material,parent=world){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
   function cylinder(r,h,x,y,z,material,parent=world){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24),material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
   scene.add(new THREE.HemisphereLight('#f1fcff','#a3b7b9',3));
@@ -30,7 +30,6 @@ export function createScene(container) {
   box(9,.3,7.7,0,-.12,.4,concrete);box(8.8,.06,7.5,0,.06,.4,pale);
   box(6.4,.25,4.6,-.65,.2,-.7,white);
   const floorMat=mat('#90bfc3');box(6.18,.04,4.38,-.65,.35,-.7,floorMat);
-  const beam = mat('#c96f29',{roughness:.42,metalness:.24});
   const wallStart=world.children.length;
   // Back and side insulated panels leave the front open as a cutaway.
   box(6.4,2.6,.13,-.65,1.65,-3,white);box(.13,2.6,4.6,-3.8,1.65,-.7,white);
@@ -45,7 +44,7 @@ export function createScene(container) {
   for(const x of [-2.8,-.75,1.25]){
     for(const z of [-2.4,-1.25]){
       for(const dx of [-.64,.64])for(const dz of [-.45,.45])box(.055,2.22,.055,x+dx,1.49,z+dz,steel);
-      for(const y of [.46,1.45,2.32])box(1.42,.065,1.04,x,y,z,beam);
+      for(const y of [.46,1.45,2.32])box(1.42,.065,1.04,x,y,z,steel);
       for(const y of [.57,1.56]){
         for(let i=0;i<4;i++)box(.27,.06,.89,x-.48+i*.32,y,z,wood);
         for(const dx of [-.3,.3]){
@@ -60,7 +59,7 @@ export function createScene(container) {
   const rackParts=world.children.slice(rackStart);
   // A clear central aisle and low front safety barriers.
   for(let x=-2.9;x<2.2;x+=.8)box(.42,.008,.045,x,.382,.8,white);
-  const yellow=mat('#ecaa32');
+  const yellow=mat('#d5b56f');
   for(const x of [-3.5,2.23]){box(.09,.55,.09,x,.62,1.6,yellow);box(.13,.09,.13,x,.92,1.6,dark);}
   // Roof can be lowered for an exterior view.
   const roof=new THREE.Group();world.add(roof);roof.visible=false;
@@ -89,7 +88,7 @@ export function createScene(container) {
   for(const [x,z] of [[-2.9,2.3],[-2.05,2.3]]){for(let i=0;i<4;i++)box(.15,.08,.65,x-.28+i*.19,.18,z,wood);box(.65,.58,.61,x,.51,z,crate);box(.65,.035,.62,x,.66,z,pale);}
   const foliage=mat('#729588');for(const [x,z] of [[3.75,-2.7],[3.75,-1.25],[3.75,.2]]){cylinder(.29,.35,x,.29,z,white);cylinder(.045,.8,x,.66,z,wood);const tree=new THREE.Mesh(new THREE.IcosahedronGeometry(.49,1),foliage);tree.position.set(x,1.15,z);tree.scale.y=1.2;tree.castShadow=true;world.add(tree);}
   for(let x=-3.7;x<4;x+=1)box(.45,.015,.045,x,.105,3.8,white);
-  const palettes={chilled:{goods:'#ad845b',floor:'#94a2a8'},frozen:{goods:'#a29e93',floor:'#859aa9'},fresh:{goods:'#79854d',floor:'#a4a99c'}};
+  const palettes={chilled:{goods:'#70a5a9',floor:'#90bfc3'},frozen:{goods:'#8099bf',floor:'#a3b8d4'},fresh:{goods:'#99ad74',floor:'#acbfa0'}};
   const $=id=>document.getElementById(id);
   const announce=text=>{$('scene-announcement').textContent=text;};
   const rotationButton=$('rotate');

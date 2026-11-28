@@ -1,27 +1,33 @@
-const study = document.querySelector('.room-study');
-const pins = [...study.querySelectorAll('[data-part]')];
-const readout = study.querySelector('.study-readout');
-const components = {
-  cooling: ['Refrigeration unit', 'The evaporator fans circulate cooled air through the room.'],
-  door: ['Insulated sliding door', 'The thick door panel and perimeter seal close off the entrance between deliveries.'],
-  racks: ['Pallet racks', 'Raised storage keeps stock off the floor and leaves an aisle for loading and inspection.']
+const storageScenes = {
+  Produce: ['produce-room', 'Open cold room with stacked produce crates and a central aisle'],
+  Chilled: ['dairy', 'Stainless milk churns inside a chilled dairy room'],
+  Frozen: ['freezer', 'Frozen stock on pallets beneath an overhead refrigeration unit']
 };
-let selected = pins.findIndex(pin => pin.getAttribute('aria-pressed') === 'true');
+const installationViews = {
+  Overview: ['1', '50% 50%'],
+  'Cooling unit': ['2.1', '69% 15%'],
+  Door: ['1.8', '70% 77%']
+};
 
-function inspect(index) {
-  selected = (index + pins.length) % pins.length;
-  const active = pins[selected];
-  const [title, detail] = components[active.dataset.part];
-  pins.forEach(pin => pin.setAttribute('aria-pressed', String(pin === active)));
-  study.style.setProperty('--focus-x', active.style.getPropertyValue('--x'));
-  study.style.setProperty('--focus-y', active.style.getPropertyValue('--y'));
-  study.classList.add('inspecting');
-  readout.querySelector('h2').textContent = title;
-  readout.querySelector('p').textContent = detail;
+for (const card of document.querySelectorAll('.room-card')) {
+  const controls = card.querySelector('.room-views');
+  const picture = card.querySelector('img');
+  controls.hidden = false;
+  for (const button of controls.querySelectorAll('button')) {
+    button.addEventListener('click', () => {
+      const choice = button.textContent.trim();
+      for (const option of controls.querySelectorAll('button')) {
+        option.setAttribute('aria-pressed', String(option === button));
+      }
+      if (card.dataset.study === 'storage') {
+        const [photo, description] = storageScenes[choice];
+        picture.src = './images/' + photo + '.webp';
+        picture.alt = description;
+      } else {
+        const [zoom, origin] = installationViews[choice];
+        picture.style.setProperty('--zoom', zoom);
+        picture.style.setProperty('--origin', origin);
+      }
+    });
+  }
 }
-pins.forEach((pin, index) => pin.addEventListener('click', () => inspect(index)));
-study.querySelectorAll('[data-step]').forEach(button => {
-  button.addEventListener('click', () => inspect(selected + Number(button.dataset.step)));
-});
-study.querySelector('.study-pins').hidden = false;
-study.querySelector('.study-controls').hidden = false;
