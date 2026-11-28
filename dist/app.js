@@ -30,11 +30,40 @@ form.addEventListener('submit',event=>{
 $('.menu').addEventListener('click',()=>{const isOpen=$('#navigation').classList.toggle('open');$('.menu').setAttribute('aria-expanded',String(isOpen));$('.menu').setAttribute('aria-label',isOpen?'Close navigation':'Open navigation');});
 $('#navigation').addEventListener('click',event=>{if(event.target.closest('a')){$('#navigation').classList.remove('open');$('.menu').setAttribute('aria-expanded','false');$('.menu').setAttribute('aria-label','Open navigation');}});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){$('#navigation').classList.remove('open');$('.menu').setAttribute('aria-expanded','false');}});
-if ($('#facility')) import('./facility-ui.js');
+const explorer = $('#explorer-disclosure');
+if (explorer) {
+  let started = false;
+  function loadExplorer() {
+    if (!explorer.open || started) return;
+    started = true;
+    import('./facility-ui.js').catch(() => {
+      started = false;
+      $('#scene-status').textContent = 'The facility explorer could not load. Reopen it to try again.';
+    });
+  }
+  function followFacilityLink() {
+    if (location.hash === '#facility') {
+      explorer.open = true;
+      explorer.scrollIntoView();
+    }
+  }
+  explorer.addEventListener('toggle', loadExplorer);
+  window.addEventListener('hashchange', followFacilityLink);
+  followFacilityLink();
+}
 document.querySelectorAll('[data-service]').forEach(button=>button.addEventListener('click',()=>{openEnquiry(button.dataset.service);}));
-const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-document.querySelectorAll('.service-card').forEach(card=>{
-  card.addEventListener('pointermove',event=>{if(reducedMotion.matches||event.pointerType==='touch')return;const rect=card.getBoundingClientRect();const x=(event.clientX-rect.left)/rect.width-.5;const y=(event.clientY-rect.top)/rect.height-.5;card.style.transform=`perspective(900px) rotateX(${-y*6}deg) rotateY(${x*8}deg) translateY(-5px)`;});
-  card.addEventListener('pointerleave',()=>card.style.transform='');
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+document.querySelectorAll('.gateway').forEach(link => {
+  link.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey || reducedMotion.matches) return;
+    event.preventDefault();
+    if (link.classList.contains('entering')) return;
+    link.classList.add('entering');
+    window.setTimeout(() => location.assign(link.href), 320);
+  });
 });
-if ($('.service-card')) import('./products.js').then(({createProductScenes})=>createProductScenes()).catch(error=>console.warn('Product models unavailable:',error));
+window.addEventListener('pageshow', () => {
+  document.querySelectorAll('.gateway.entering').forEach(link => link.classList.remove('entering'));
+});
