@@ -31,3 +31,18 @@ for (const card of document.querySelectorAll('.room-card')) {
     });
   }
 }
+
+const projectViews = [...document.querySelectorAll('.project-views a')];
+const projectPhoto = document.querySelector('.project-photo');
+projectViews.forEach((link, index) => {
+  link.addEventListener('click', event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const photo = projectPhoto.querySelector('img');
+    photo.src = link.href;
+    photo.alt = link.dataset.description;
+    projectViews.forEach(view => view.removeAttribute('aria-current'));
+    link.setAttribute('aria-current', 'true');
+    projectPhoto.querySelector('figcaption').textContent = 'Photo ' + (index + 1) + ' of ' + projectViews.length;
+  });
+});
