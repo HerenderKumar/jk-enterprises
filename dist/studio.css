@@ -35,3 +35,9 @@
 .project-photo>img {width:100%;height:auto;display:block;border-radius:4px}
 .project-photo figcaption {position:absolute;bottom:12px;right:12px;background:#102831ed;color:#fff;padding:6px 10px;border-radius:3px;font-size:.85rem}
 @media(max-width:720px) {.completed-work {grid-template-columns:1fr;gap:16px;margin-bottom:36px}.project-notes>p:not(.kicker) {margin-bottom:14px}}
+.project-clip {position:relative}
+.project-clip img {aspect-ratio:4/3;object-fit:cover}
+.project-clip span {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#102831e8;color:#fff;padding:5px 8px;font-size:.9rem}
+.project-photo>video {display:block;width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:4px;background:#102128}
+.project-photo>[hidden] {display:none}
+.project-photo figcaption {position:static;background:transparent;color:#405961;padding:7px 0 0}

@@ -34,15 +34,22 @@ for (const card of document.querySelectorAll('.room-card')) {
 
 const projectViews = [...document.querySelectorAll('.project-views a')];
 const projectPhoto = document.querySelector('.project-photo');
-projectViews.forEach((link, index) => {
+projectViews.forEach(link => {
   link.addEventListener('click', event => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const photo = projectPhoto.querySelector('img');
-    photo.src = link.href;
-    photo.alt = link.dataset.description;
+    const video = projectPhoto.querySelector('video');
+    const showVideo = link.dataset.kind === 'video';
+    if (!showVideo) {
+      video.pause();
+      photo.src = link.href;
+      photo.alt = link.dataset.description;
+    }
+    video.hidden = !showVideo;
+    photo.hidden = showVideo;
     projectViews.forEach(view => view.removeAttribute('aria-current'));
     link.setAttribute('aria-current', 'true');
-    projectPhoto.querySelector('figcaption').textContent = 'Photo ' + (index + 1) + ' of ' + projectViews.length;
+    projectPhoto.querySelector('figcaption').textContent = link.dataset.caption;
   });
 });
