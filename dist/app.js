@@ -20,12 +20,12 @@ form.addEventListener('submit',event=>{
   event.preventDefault();
   if(!form.reportValidity()) return;
   const data=Object.fromEntries(new FormData(form));
-  const categories={fresh:'Fresh produce',chilled:'Chilled goods',frozen:'Frozen goods',other:'Help me decide'};
-  const brief=`J& K ENTERPRISES — STORAGE ENQUIRY\n\nName: ${data.name}\nBusiness: ${data.business||'Not provided'}\nEmail: ${data.email}\nCategory: ${categories[data.category]}\nQuantity: ${data.quantity}\nPreferred arrival date: ${data.date}\n\nAdditional requirements:\n${data.notes||'None specified'}\n\nThis brief was prepared locally and has not been sent. Share it directly with J& K Enterprises. Availability, suitability, operating specifications, and commercial terms must be confirmed before booking.\n`;
+  const category=form.elements.category.selectedOptions[0]?.textContent||'Help me decide';
+  const brief=`JK ENTERPRISES — STORAGE ENQUIRY\n\nName: ${data.name}\nBusiness: ${data.business||'Not provided'}\nEmail: ${data.email}\nCategory: ${category}\nQuantity: ${data.quantity}\nPreferred arrival date: ${data.date}\n\nAdditional requirements:\n${data.notes||'None specified'}\n\nThis brief was prepared locally and has not been sent. Share it directly with JK Enterprises. Availability, suitability, operating specifications, and commercial terms must be confirmed before booking.\n`;
   const url=URL.createObjectURL(new Blob([brief],{type:'text/plain;charset=utf-8'}));
   const link=document.createElement('a'); link.href=url; link.download='JK-Enterprises-storage-enquiry.txt'; link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
-  $('.form-status').textContent='Your storage brief is ready. Share the downloaded file with J& K Enterprises to discuss availability. No enquiry has been sent.';
+  $('.form-status').textContent='Your storage brief is ready. Share the downloaded file with JK Enterprises to discuss availability. No enquiry has been sent.';
 });
 $('.menu').addEventListener('click',()=>{const isOpen=$('#navigation').classList.toggle('open');$('.menu').setAttribute('aria-expanded',String(isOpen));$('.menu').setAttribute('aria-label',isOpen?'Close navigation':'Open navigation');});
 $('#navigation').addEventListener('click',event=>{if(event.target.closest('a')){$('#navigation').classList.remove('open');$('.menu').setAttribute('aria-expanded','false');$('.menu').setAttribute('aria-label','Open navigation');}});
@@ -52,4 +52,10 @@ if (explorer) {
   followFacilityLink();
 }
 document.querySelectorAll('[data-service]').forEach(button=>button.addEventListener('click',()=>{openEnquiry(button.dataset.service);}));
+const solutionFilters=document.querySelectorAll('[data-filter]');
+solutionFilters.forEach(button=>button.addEventListener('click',()=>{
+  const band=button.dataset.filter;
+  solutionFilters.forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
+  document.querySelectorAll('.solution-card').forEach(card=>{card.hidden=band!=='all'&&card.dataset.band!==band;});
+}));
 

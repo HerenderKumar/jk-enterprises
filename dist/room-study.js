@@ -53,3 +53,39 @@ projectViews.forEach(link => {
     projectPhoto.querySelector('figcaption').textContent = link.dataset.caption;
   });
 });
+
+const workSlider = document.querySelector('.work-slider');
+if (workSlider) {
+  const track = workSlider.querySelector('.work-track');
+  const slides = [...track.children];
+  const previous = workSlider.querySelector('.work-prev');
+  const next = workSlider.querySelector('.work-next');
+  const count = workSlider.querySelector('.work-count strong');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = -1;
+
+  const update = index => {
+    if (index === current) return;
+    current = index;
+    slides.forEach((slide, i) => {
+      slide.inert = i !== index;
+      if (i !== index) slide.querySelector('video')?.pause();
+    });
+    const focused = document.activeElement;
+    previous.disabled = index === 0;
+    next.disabled = index === slides.length - 1;
+    if (focused === previous && previous.disabled) next.focus();
+    if (focused === next && next.disabled) previous.focus();
+    count.textContent = String(index + 1).padStart(2, '0');
+  };
+  const goTo = index => track.scrollTo({left: index * track.clientWidth, behavior: reduceMotion.matches ? 'auto' : 'smooth'});
+
+  previous.addEventListener('click', () => goTo(Math.max(current - 1, 0)));
+  next.addEventListener('click', () => goTo(Math.min(current + 1, slides.length - 1)));
+  let frame = 0;
+  track.addEventListener('scroll', () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => update(Math.round(track.scrollLeft / track.clientWidth)));
+  }, {passive: true});
+  update(0);
+}

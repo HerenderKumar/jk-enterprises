@@ -1,4 +1,4 @@
-# J& K Enterprises
+# JK Enterprises
 
 A responsive cold-storage landing page with a custom Three.js warehouse, rotatable cutaway, animated exploded view, clickable hotspots, airflow visualization, delivery sequence, pallet-load slider, expanded facility explorer, three storage-zone palettes, accessible navigation, and downloadable enquiry briefs.
 
@@ -22,7 +22,7 @@ Deploy the contents of `dist/` to any static web host. There is no backend, anal
 
 ## Before using as a business website
 
-The facility geometry, storage categories, and sample temperature ranges are illustrative, not verified specifications of J& K Enterprises. Add confirmed contact details, service availability, location, and operating specifications. The enquiry form downloads a brief locally; it does not send email, submit bookings, or persist personal data. Connect an approved enquiry endpoint to receive enquiries.
+The facility geometry, storage categories, and sample temperature ranges are illustrative, not verified specifications of JK Enterprises. Add confirmed contact details, service availability, location, and operating specifications. The enquiry form downloads a brief locally; it does not send email, submit bookings, or persist personal data. Connect an approved enquiry endpoint to receive enquiries.
 
 ## Verification
 
