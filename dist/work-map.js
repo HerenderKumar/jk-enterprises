@@ -32,4 +32,18 @@ if (workMap) {
   svg.addEventListener('pointerover', event => show(regionAt(event.target) ?? pinned));
   svg.addEventListener('pointerleave', () => show(pinned));
   svg.addEventListener('click', event => pin(regionAt(event.target)));
+
+  // The board leans towards the pointer.
+  if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    const figure = workMap.querySelector('.work-map-figure');
+    const lean = (x, y) => {
+      svg.style.setProperty('--tilt-x', `${(-y * 10).toFixed(1)}deg`);
+      svg.style.setProperty('--tilt-y', `${(x * 14).toFixed(1)}deg`);
+    };
+    figure.addEventListener('pointermove', event => {
+      const box = figure.getBoundingClientRect();
+      lean((event.clientX - box.left) / box.width - 0.5, (event.clientY - box.top) / box.height - 0.5);
+    });
+    figure.addEventListener('pointerleave', () => lean(0, 0));
+  }
 }

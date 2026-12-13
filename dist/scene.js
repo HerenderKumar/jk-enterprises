@@ -17,6 +17,7 @@ export function createScene(container) {
   let manuallyPaused=false;
   controls.autoRotate=!motion.matches;
   controls.touches.ONE=THREE.TOUCH.ROTATE;
+  renderer.domElement.style.touchAction='pan-y'; // a vertical swipe still scrolls the page
   const world=new THREE.Group();scene.add(world);
   const mat=(color,props={})=>new THREE.MeshStandardMaterial({color,roughness:.75,metalness:.03,...props});
   const white=mat('#e9f2f2'), pale=mat('#c6dadd'), steel=mat('#487783'), dark=mat('#244b59'), concrete=mat('#bdd0d3'), wood=mat('#a89571'), crate=mat('#70a5a9');

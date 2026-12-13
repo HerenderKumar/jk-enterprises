@@ -30,26 +30,17 @@ form.addEventListener('submit',event=>{
 $('.menu').addEventListener('click',()=>{const isOpen=$('#navigation').classList.toggle('open');$('.menu').setAttribute('aria-expanded',String(isOpen));$('.menu').setAttribute('aria-label',isOpen?'Close navigation':'Open navigation');});
 $('#navigation').addEventListener('click',event=>{if(event.target.closest('a')){$('#navigation').classList.remove('open');$('.menu').setAttribute('aria-expanded','false');$('.menu').setAttribute('aria-label','Open navigation');}});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){$('#navigation').classList.remove('open');$('.menu').setAttribute('aria-expanded','false');}});
-const explorer = $('#explorer-disclosure');
-if (explorer) {
-  let started = false;
-  function loadExplorer() {
-    if (!explorer.open || started) return;
-    started = true;
+const facility = $('#facility');
+if (facility) {
+  // The 3D facility loads just before it scrolls into view.
+  const watcher = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    watcher.disconnect();
     import('./facility-ui.js').catch(() => {
-      started = false;
-      $('#scene-status').textContent = 'The facility explorer could not load. Reopen it to try again.';
+      $('#scene-status').textContent = 'The 3D facility could not load. Reload the page to try again.';
     });
-  }
-  function followFacilityLink() {
-    if (location.hash === '#facility') {
-      explorer.open = true;
-      explorer.scrollIntoView();
-    }
-  }
-  explorer.addEventListener('toggle', loadExplorer);
-  window.addEventListener('hashchange', followFacilityLink);
-  followFacilityLink();
+  }, { rootMargin: '600px' });
+  watcher.observe(facility);
 }
 document.querySelectorAll('[data-service]').forEach(button=>button.addEventListener('click',()=>{openEnquiry(button.dataset.service);}));
 const solutionFilters=document.querySelectorAll('[data-filter]');

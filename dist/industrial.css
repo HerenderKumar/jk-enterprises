@@ -45,7 +45,6 @@ body {background:#f7f9f9}
 .gateway h3 {margin:0 0 6px;font:600 1.45rem/1.1 var(--display);letter-spacing:-.04em}
 .gateway p {font:400 1rem/1.5 var(--body);color:#47606a;margin:0}
 .explorer-shell {margin:0 auto 50px}
-.explorer-shell summary {padding:16px 0;border-block:1px solid #b9cbce;cursor:pointer;color:var(--industrial);font-size:1rem;font-weight:600}
 .explorer-shell .hero-visual {max-width:850px;margin:auto}
 .service-photo {height:clamp(180px,18vw,280px);overflow:hidden}
 .service-photo img,.process-photo {width:100%;height:100%;display:block;object-fit:cover}

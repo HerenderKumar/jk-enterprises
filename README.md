@@ -1,17 +1,20 @@
 # JK Enterprises
 
-A responsive cold-storage landing page with a custom Three.js warehouse, rotatable cutaway, animated exploded view, clickable hotspots, airflow visualization, delivery sequence, pallet-load slider, expanded facility explorer, three storage-zone palettes, accessible navigation, and downloadable enquiry briefs.
+A responsive cold-storage website. The homepage opens on a real-time 3D cold room: drag to turn it, pick a product to change the stock, colours and temperature, and scroll on the room to open the gate and then the complete room. Scrolling anywhere else moves the page. It also has an installation estimator with a 3D layout preview, twelve storage solutions, completed work, a map of regions, an interactive facility explorer and downloadable enquiry briefs.
 
 ## Run locally
 
 Requires Node.js 18 or later. Run `npm start`, then open http://127.0.0.1:4173.
 
-The Three.js runtime is already vendored in `dist/vendor`; no installation is required to run the site. `npm install` restores the pinned development dependency. Run `npm run check` for JavaScript syntax checks.
+The Three.js runtime is already vendored in `dist/vendor`; no installation is required to run the site. `npm install` restores the pinned dependencies, which are only needed to change the homepage 3D scene: edit `src/cold-burst.js`, then run `npm run build`. Run `npm test` for the estimator, link and temperature checks. Run `npm run check` for JavaScript syntax checks.
 
 ## Files
 
 - `dist/index.html`: page content and enquiry dialog
-- `dist/styles.css`: responsive design
+- `src/cold-burst.js`: source of the homepage 3D scene, built into `dist/cold-burst.js`
+- `dist/cold-burst.css`: homepage 3D hero
+- `dist/theme.css`: dark theme shared by every page, loaded last
+- `dist/styles.css`, `industrial.css`, `studio.css`, `solutions.css`: base layout
 - `dist/app.js`: navigation, zones, enquiry validation and text-file download
 - `dist/scene.js`: warehouse geometry, lighting, hotspots, camera views and animations
 - `dist/products.js`: live 3D apple, milk-carton and ice models with pointer interaction
