@@ -1,5 +1,6 @@
 const PANEL_RATES = new Map([[60, 1850], [80, 2100]]);
 const MACHINES = [
+  { tons: 2, price: 110000 },
   { tons: 3, price: 135000 },
   { tons: 5, price: 220000 }
 ];
@@ -11,7 +12,8 @@ export function selectRefrigeration(room) {
     const count = Math.max(1, Math.ceil(requiredTons / machine.tons));
     return { tons: machine.tons, count, capacity: count * machine.tons, cost: count * machine.price };
   });
-  choices.sort((a, b) => a.capacity - b.capacity || b.cost - a.cost);
+  // Cheapest set that covers the room; at the same price, fewer machines.
+  choices.sort((a, b) => a.cost - b.cost || a.count - b.count);
   return choices[0];
 }
 

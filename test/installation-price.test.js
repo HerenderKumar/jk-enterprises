@@ -1,6 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { estimateInstallation } from '../dist/installation-price.js';
+import { estimateInstallation, selectRefrigeration } from '../dist/installation-price.js';
+
+const machinesFor = (length, breadth) => {
+  const { tons, count, cost } = selectRefrigeration({ length, breadth });
+  return [tons, count, cost];
+};
+
+test('rooms up to 200 sq ft get one 2-ton machine at 110000', () => {
+  assert.deepEqual(machinesFor(10, 10), [2, 1, 110000]);
+  assert.deepEqual(machinesFor(20, 10), [2, 1, 110000]);
+});
+
+test('each room gets the cheapest set of machines that covers it', () => {
+  assert.deepEqual(machinesFor(30, 20), [3, 2, 270000]); // 6 tons: not three 2-ton at 330000
+  assert.deepEqual(machinesFor(40, 20), [3, 3, 405000]); // 8 tons: not four 2-ton at 440000
+  assert.deepEqual(machinesFor(50, 8), [5, 1, 220000]); // 4 tons: same price as two 2-ton, so fewer machines
+  assert.deepEqual(machinesFor(50, 30), [5, 3, 660000]); // 15 tons: not five 3-ton at 675000
+});
 
 test('four-room handwritten quote: 505 square metres and eight 3-ton machines', () => {
   const rooms = Array.from({ length: 4 }, () => ({ length: 30, breadth: 20, height: 10 }));

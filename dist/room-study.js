@@ -32,10 +32,10 @@ for (const card of document.querySelectorAll('.room-card')) {
   }
 }
 
-const projectViews = [...document.querySelectorAll('.project-views a')];
-const projectPhoto = document.querySelector('.project-photo');
-projectViews.forEach(link => {
-  link.addEventListener('click', event => {
+for (const project of document.querySelectorAll('.completed-work')) {
+  const projectViews = [...project.querySelectorAll('.project-views a')];
+  const projectPhoto = project.querySelector('.project-photo');
+  projectViews.forEach(link => link.addEventListener('click', event => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const photo = projectPhoto.querySelector('img');
@@ -51,8 +51,8 @@ projectViews.forEach(link => {
     projectViews.forEach(view => view.removeAttribute('aria-current'));
     link.setAttribute('aria-current', 'true');
     projectPhoto.querySelector('figcaption').textContent = link.dataset.caption;
-  });
-});
+  }));
+}
 
 const workSlider = document.querySelector('.work-slider');
 if (workSlider) {
