@@ -8,7 +8,7 @@ import { formatCode } from '../dist/codes.js';
 
 const BUSINESS = {
   contact: ['2792, Basement, Sector 15, Sonepat, Haryana 131001', '+91 95182 94533', 'jkcoldstorage.snpt@gmail.com', 'GSTIN 06CPBPC2854J1Z2'],
-  website: 'herenderkumar.github.io/jk-enterprises'
+  website: 'jkcoldstorage.com'
 };
 const VALID_DAYS = 15;
 const NOTES = [

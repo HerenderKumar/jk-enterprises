@@ -222,8 +222,8 @@ test('a crowded page 1 keeps its total above "Please note"', () => {
   }
 });
 
-// Page 1's drawing for four rooms, as approved before quotation codes existed (contact email updated to jkcoldstorage on 2026-12-17).
-const APPROVED_PAGE_ONE = 'ce0cd43d0bf6ee16ba2c02b45e666d6b8fcdcd4d5f36b8107721e34f96919a5e';
+// Page 1's drawing for four rooms, as approved before quotation codes existed (contact email updated to jkcoldstorage, and the website to jkcoldstorage.com, on 2026-12-17).
+const APPROVED_PAGE_ONE = 'f746337388e5001241518db0cd3252fc0f577b93fccbd7116e10b89e53153b82';
 const pageOne = doc => {
   const file = Buffer.from(doc.output('arraybuffer'));
   const start = file.indexOf('stream\n') + 7;
