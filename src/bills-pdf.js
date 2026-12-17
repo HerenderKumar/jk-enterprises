@@ -1,7 +1,9 @@
 import { jsPDF } from 'jspdf';
 import regular from './fonts/Inter-Regular.ttf';
 import semiBold from './fonts/Inter-SemiBold.ttf';
-import logo from './quotation/logo.svg';
+import dejaVu from './fonts/DejaVuSans.ttf';
+import dejaVuBold from './fonts/DejaVuSans-Bold.ttf';
+import logoStacked from './quotation/logo-stacked.svg';
 import signature from './quotation/signature.svg';
 import { drawSvg, drawPlan } from './quotation-pdf.js';
 import { BILL_TYPES, HOME_STATE, billTotals, amountInWords, money, quantityText, stateName, quoteRooms, extraMachines, extrasTotals } from '../dist/bill-maths.js';
@@ -39,34 +41,37 @@ const box = (doc, y, h) => stroke(doc).rect(L, y, W, h, 'S');
 const vline = (doc, x, y1, y2) => stroke(doc).line(x, y1, x, y2);
 const hline = (doc, y, x1 = L, x2 = R) => stroke(doc).line(x1, y, x2, y);
 
-// Outline icons drawn with lines, so they stay sharp in print: a mobile phone and an
-// envelope, sized to sit on a line of text whose baseline is y. Each returns its width.
-const ICONS = {
-  phone(doc, x, y, size) {
-    const h = size * .34, w = h * .62, top = y - h * .86;
-    doc.setDrawColor(INK).setLineWidth(.2).roundedRect(x, top, w, h, w * .22, w * .22, 'S');
-    doc.line(x + w * .34, top + h * .83, x + w * .66, top + h * .83);
-    return w;
-  },
-  email(doc, x, y, size) {
-    const h = size * .245, w = h * 1.45, top = y - h * 1.02;
-    doc.setDrawColor(INK).setLineWidth(.2).rect(x, top, w, h, 'S');
-    doc.line(x, top, x + w / 2, top + h * .58).line(x + w / 2, top + h * .58, x + w, top);
-    return w;
-  }
-};
-const ICON_GAP = 1.1;
-const iconWidth = (icon, size) => ({ phone: size * .34 * .62, email: size * .245 * 1.45 })[icon] + ICON_GAP;
+// Outline icons copied from the sample bill: a mobile phone with a dot for its button,
+// and an envelope. Sizes and gaps are millimetres per point of the text size they sit
+// beside; each is centred on the middle of that text's capital letters.
+const ICON = { phone: { w: .3, h: .47, gap: .33 }, email: { w: .5, h: .346, gap: .195 } };
+const iconWidth = (icon, size) => (ICON[icon].w + ICON[icon].gap) * size;
 
-// Writes [icon, text] pairs on one line, like "📱 number  ✉ email" on the sample bill.
-function iconLine(doc, pieces, x, y, { size = 8.6, align = 'left', between = 3.6 } = {}) {
-  doc.setFont('Inter', 'normal').setFontSize(size);
+function drawIcon(doc, icon, x, baseline, size) {
+  const w = ICON[icon].w * size, h = ICON[icon].h * size;
+  const top = baseline - size * .3528 * .73 / 2 - h / 2;
+  doc.setDrawColor(INK).setLineWidth(.2);
+  if (icon === 'phone') {
+    doc.roundedRect(x, top, w, h, w * .2, w * .2, 'S');
+    doc.setFillColor(INK).circle(x + w / 2, top + h * .85, .17, 'F');
+    return;
+  }
+  doc.roundedRect(x, top, w, h, .2, .2, 'S');
+  // The flap, and the two lines from the bottom corners up to it.
+  doc.line(x, top, x + w / 2, top + h * .56).line(x + w / 2, top + h * .56, x + w, top);
+  doc.line(x, top + h, x + w * .4, top + h * .45).line(x + w, top + h, x + w * .6, top + h * .45);
+}
+
+// Writes [icon, text] pairs on one line, like the phone and email on the sample bill.
+function iconLine(doc, pieces, x, y, { size = 8.6, font = 'Inter', align = 'left' } = {}) {
+  const between = size * .476;
+  doc.setFont(font, 'normal').setFontSize(size);
   const widths = pieces.map(([icon, text]) => iconWidth(icon, size) + doc.getTextWidth(text));
   const total = widths.reduce((sum, width) => sum + width, 0) + between * (pieces.length - 1);
   let left = align === 'center' ? x - total / 2 : x;
   pieces.forEach(([icon, text], index) => {
-    ICONS[icon](doc, left, y, size);
-    write(doc, text, left + iconWidth(icon, size), y, { size });
+    drawIcon(doc, icon, left, y, size);
+    write(doc, text, left + iconWidth(icon, size), y, { size, font });
     left += widths[index] + between;
   });
   return total;
@@ -82,33 +87,42 @@ const formatDate = value => {
 
 const titleCase = word => word.charAt(0) + word.slice(1).toLowerCase();
 
+// The top section copies the owner's sample bill exactly: DejaVu Sans, a stacked logo
+// on the left, the name in blue bold over the address, phone and email with their
+// icons on one line, "GSTIN:" in bold, and the title in blue bold on the right.
+// Sizes and positions (mm, points) were measured from the sample.
+const HEADER = { h: 31.5, logoLeft: 4.4, logoWidth: 22.5, centre: 89.7, nameSize: 12.8, size: 8.2, pitch: 4.05, nameGap: 4.5, titleSize: 13.7, titleRight: 3.5, titleBaseline: 17.85 };
+// The stacked logo's drawing fills x 20–552.32 and y 20–389.63 of its 572.32-wide box.
+const STACKED = { width: 572.32, inkLeft: 20, inkTop: 20, inkWidth: 532.32, inkHeight: 369.63 };
+
 function drawHeader(doc, kind, y) {
-  const h = 34, logoWidth = 52;
+  const { h, size } = HEADER;
   box(doc, y, h);
-  drawSvg(doc, logo, L + 4, y + h / 2 - logoWidth * 140 / 594.29 / 2, logoWidth);
+  const scale = HEADER.logoWidth / STACKED.inkWidth;
+  const inkTop = y + (h - STACKED.inkHeight * scale) / 2;
+  drawSvg(doc, logoStacked, L + HEADER.logoLeft - STACKED.inkLeft * scale, inkTop - STACKED.inkTop * scale, STACKED.width * scale);
 
-  // The title, in blue on the right: "Quotation", or "Tax" over "Invoice".
-  const title = kind.title.map(titleCase);
-  doc.setFont('Inter', 'bold').setFontSize(17);
-  const titleWidth = Math.max(...title.map(line => doc.getTextWidth(line)));
-  const titleTop = y + h / 2 - (title.length - 1) * 6.6 / 2 + 2.2;
-  title.forEach((line, index) => write(doc, line, R - 4, titleTop + index * 6.6, { size: 17, bold: true, color: BLUE, align: 'right' }));
+  // The title on one line: "Quotation", "Tax Invoice", "Purchase Order", "Delivery Note".
+  write(doc, kind.title.map(titleCase).join(' '), R - HEADER.titleRight, y + HEADER.titleBaseline,
+    { size: HEADER.titleSize, font: 'DejaVu', bold: true, color: BLUE, align: 'right' });
 
-  // Address, then phone and email on one line with their icons, then GSTIN, centred
-  // in the space between the logo and the title.
-  const left = L + 4 + logoWidth + 3, right = R - 4 - titleWidth - 4, centre = (left + right) / 2;
-  const contact = [['phone', JK.phone], ['email', JK.email]];
-  let size = 8.4;
-  doc.setFont('Inter', 'normal');
-  const contactWidth = s => contact.reduce((sum, [icon, text]) => sum + iconWidth(icon, s) + doc.setFontSize(s).getTextWidth(text), 3.6);
-  while (size > 7 && contactWidth(size) > right - left) size -= .2;
-  const lines = [...JK.address.map(text => ({ text })), { contact }, { text: `GSTIN: ${JK.gstin}`, bold: true }];
+  const centre = L + HEADER.centre;
+  const lines = [...JK.address.map(text => ({ text })), { contact: [['phone', JK.phone], ['email', JK.email]] }, { gstin: JK.gstin }];
   if (kind.taxSplit) lines.push({ text: `State: ${stateName(HOME_STATE)} - ${HOME_STATE}` });
-  const top = y + h / 2 - (lines.length - 1) * 4.3 / 2 + 1.2;
+  // The sample has five lines under the name; with fewer, the block moves down to stay centred.
+  const nameBaseline = y + 7.3 + (5 - lines.length) * HEADER.pitch / 2;
+  write(doc, 'JK ENTERPRISES', centre, nameBaseline, { size: HEADER.nameSize, font: 'DejaVu', bold: true, color: BLUE, align: 'center' });
   lines.forEach((line, index) => {
-    const baseline = top + index * 4.3;
-    if (line.contact) iconLine(doc, line.contact, centre, baseline, { size, align: 'center' });
-    else write(doc, line.text, centre, baseline, { size: 8.4, align: 'center', bold: line.bold });
+    const baseline = nameBaseline + HEADER.nameGap + index * HEADER.pitch;
+    if (line.contact) iconLine(doc, line.contact, centre, baseline, { size, font: 'DejaVu', align: 'center' });
+    else if (line.gstin) {
+      // "GSTIN:" bold, the number plain, centred together.
+      const label = 'GSTIN: ';
+      const labelWidth = doc.setFont('DejaVu', 'bold').setFontSize(size).getTextWidth(label);
+      const left = centre - (labelWidth + doc.setFont('DejaVu', 'normal').getTextWidth(line.gstin)) / 2;
+      write(doc, label, left, baseline, { size, font: 'DejaVu', bold: true });
+      write(doc, line.gstin, left + labelWidth, baseline, { size, font: 'DejaVu' });
+    } else write(doc, line.text, centre, baseline, { size, font: 'DejaVu', align: 'center' });
   });
   return y + h;
 }
@@ -153,7 +167,7 @@ function drawParty(doc, bill, kind, type, y) {
   vline(doc, split, y, y + h);
   let line = y + 6;
   for (const [text, style, icon, continued] of left) {
-    if (icon && !continued) ICONS[icon](doc, L + 4, line, style.size);
+    if (icon && !continued) drawIcon(doc, icon, L + 4, line, style.size);
     // A wrapped email's second line stays under the first, past the icon.
     write(doc, text, L + 4 + (icon ? iconWidth(icon, style.size) : 0), line, style);
     line += lineHeight(style.size);
@@ -465,7 +479,8 @@ export function createBill(bill) {
   if (!kind) throw new Error(`Unknown bill type: ${type}`);
   const totals = billTotals({ ...bill, state: bill.party?.state });
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true, putOnlyUsedFonts: true });
-  for (const [file, data, family, style] of [['regular.ttf', regular, 'Inter', 'normal'], ['bold.ttf', semiBold, 'Inter', 'bold']]) {
+  for (const [file, data, family, style] of [['regular.ttf', regular, 'Inter', 'normal'], ['bold.ttf', semiBold, 'Inter', 'bold'],
+    ['dejavu.ttf', dejaVu, 'DejaVu', 'normal'], ['dejavu-bold.ttf', dejaVuBold, 'DejaVu', 'bold']]) {
     doc.addFileToVFS(file, data);
     doc.addFont(file, family, style);
   }
