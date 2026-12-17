@@ -1,6 +1,6 @@
 # JK Enterprises
 
-A responsive cold-storage website. The homepage opens on a real-time 3D cold room: drag to turn it, pick a product to change the stock, colours and temperature, and scroll on the room to open the gate and then the complete room. Scrolling anywhere else moves the page. It also has an installation estimator with a 3D layout preview, twelve storage solutions, completed work, a map of regions and an interactive facility explorer. For now the enquiry form downloads a storage brief and the quotation form downloads a PDF; sending enquiries to JK Enterprises is built but held back (see `dist/send-enquiry.js`).
+A responsive cold-storage website. The homepage opens on a real-time 3D cold room: drag to turn it, pick a product to change the stock, colours and temperature, and scroll on the room to open the gate and then the complete room. Scrolling anywhere else moves the page. It also has an installation estimator with a 3D layout preview, twelve storage solutions, completed work, a map of regions and an interactive facility explorer. Enquiries and quotation requests are saved to a private Google Sheet and emailed to JK Enterprises (WhatsApp alerts follow once Meta's service is set up). The live site is https://jkcoldstorage.com.
 
 ## Run locally
 
@@ -21,14 +21,15 @@ The Three.js runtime is already vendored in `dist/vendor`; no installation is re
 - `src/chamber-equipment.js`: the 12 storage solutions (card text, photo, catalogue conditions) and the equipment each one needs (cooler units, outdoor compressor units, control panels), with figures from the equipment catalogue and a short note on why each item suits that chamber. Edit a chamber's `items` or `why` to change its page
 - `src/photo-credits.js`: credits for the solution and equipment photos. The photos in `dist/images/equipment/` are freely licensed examples of each kind of equipment
 - `src/solution-pages.js`: builds the cards and credits on `dist/solutions.html` and one page per solution (`dist/ice-cream-chamber.html` and the other 11) from those two files. After editing them, run `npm run build:solutions`; `npm test` fails while the pages are out of date
-- `dist/send-enquiry.js`: sends both forms to the Google script once `ENDPOINT` at the top holds its address. It is empty while sending is held back, and nothing is sent
+- `dist/send-enquiry.js`: sends both forms to the Google script at `ENDPOINT`. Emptying `ENDPOINT` holds sending back (the enquiry form then downloads a brief); the form wording must change with it
+- `alerts/Code.gs`: the Google script that saves each enquiry and sends the email and WhatsApp alerts. Setup steps are in `alerts/SETUP.md`
 - `src/bills-pdf.js`: source of the admin bills (quotation, tax invoice, purchase order, delivery note), built into `dist/bills-pdf.js` with `npm run build:bills`
 - `dist/scene.js`: warehouse geometry, lighting, hotspots, camera views and animations
 - `dist/products.js`: live 3D apple, milk-carton and ice models with pointer interaction
 - `dist/vendor/`: pinned Three.js 0.181.1 runtime and MIT license
 - `server.mjs`: dependency-free local preview server
 
-Deploy the contents of `dist/` to any static web host. The backend is Firebase, for logins and saved quotations and bills (below); there is no analytics. Google Fonts is optional; system fonts are used if unavailable. Three.js is served locally.
+Deploy the contents of `dist/` to any static web host. The backends are the Google script in `alerts/` and Firebase for logins and saved quotations and bills (below); there is no analytics. Google Fonts is optional; system fonts are used if unavailable. Three.js is served locally.
 
 ## Logins
 
@@ -40,7 +41,7 @@ Customers and admins sign in with Google (Firebase). Customers see their past qu
 
 ## Before using as a business website
 
-The facility geometry, storage categories, and sample temperature ranges are illustrative, not verified specifications of JK Enterprises. Add confirmed contact details, service availability, location, and operating specifications. Quotations downloaded from the estimate page, with the customer's name, phone and city, are saved in Firebase so customers can find them in their account.
+The facility geometry, storage categories, and sample temperature ranges are illustrative, not verified specifications of JK Enterprises. Add confirmed contact details, service availability, location, and operating specifications. Both forms collect names and phone numbers in JK Enterprises's Google Sheet, so keep that sheet private. Quotations downloaded from the estimate page are also saved in Firebase so customers can find them in their account.
 
 ## Verification
 

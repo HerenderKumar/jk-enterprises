@@ -1,8 +1,8 @@
-// Web app address of alerts/Code.gs, which saves each enquiry and sends the WhatsApp alert. See alerts/SETUP.md.
-// Empty while enquiry sending is held back: the enquiry form then downloads a storage
-// brief, and the quotation form only downloads its PDF. To switch sending on, put the
-// web app's /exec address here and bring back the "JK Enterprises will receive…" form wording.
-const ENDPOINT = '';
+// Web app address of alerts/Code.gs, which saves each enquiry and sends the email and WhatsApp alerts. See alerts/SETUP.md.
+// Leave it empty to hold sending back: the enquiry form then downloads a storage brief,
+// and the quotation form only downloads its PDF. The form wording must change with it
+// ("does not send an enquiry" while empty); test/pages.test.js checks that.
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycby9w1QDxZhR_AfuoYjY_O35PC-bRMCiwgzgDlZXGI4_aC6Xx5MnQBY9XZBvn49dUE2I/exec';
 export const ENQUIRIES_ON = Boolean(ENDPOINT);
 
 export async function sendEnquiry(details, endpoint = ENDPOINT, timeout = 20000) {
