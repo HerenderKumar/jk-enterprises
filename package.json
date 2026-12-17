@@ -6,14 +6,25 @@
   "scripts": {
     "dev": "node server.mjs",
     "start": "node server.mjs",
-    "build": "esbuild src/cold-burst.js --bundle --minify --format=iife --target=es2020 --outfile=dist/cold-burst.js",
-    "check": "node --check dist/app.js && node --check dist/scene.js && node --check dist/products.js && node --check server.mjs",
-    "test": "node --test test/*.test.js"
+    "build": "npm run build:scene && npm run build:quotation && npm run build:bills && npm run build:firebase && npm run build:solutions",
+    "build:scene": "esbuild src/cold-burst.js --bundle --minify --format=iife --target=es2020 --outfile=dist/cold-burst.js",
+    "build:quotation": "esbuild src/quotation-pdf.js --bundle --minify --format=esm --target=es2020 --loader:.ttf=base64 --loader:.svg=text --external:canvg --external:html2canvas --external:dompurify --outfile=dist/quotation-pdf.js",
+    "check": "node --check dist/app.js && node --check dist/scene.js && node --check dist/products.js && node --check dist/send-enquiry.js && node --check server.mjs",
+    "test": "node --test test/*.test.js",
+    "build:bills": "esbuild src/bills-pdf.js --bundle --minify --format=esm --target=es2020 --loader:.ttf=base64 --loader:.svg=text --external:canvg --external:html2canvas --external:dompurify --external:./installation-price.js --outfile=dist/bills-pdf.js",
+    "test:rules": "firebase emulators:exec --only auth,firestore --project demo-jk \"node --test --test-concurrency=1 test/rules/*.test.js\"",
+    "build:firebase": "esbuild src/firebase/index.js --bundle --minify --format=esm --target=es2020 --outfile=dist/firebase.js",
+    "build:solutions": "node src/solution-pages.js",
+    "prototype:admin": "node scripts/prototype-admin.mjs"
   },
   "dependencies": {
-    "three": "0.181.1"
+    "jspdf": "4.2.1",
+    "three": "0.181.1",
+    "firebase": "13.5.1"
   },
   "devDependencies": {
-    "esbuild": "0.25.0"
+    "@firebase/rules-unit-testing": "6.0.0",
+    "esbuild": "0.25.0",
+    "firebase-tools": "15.40.0"
   }
 }

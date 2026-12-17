@@ -1,3 +1,6 @@
+import { sendEnquiry, ENQUIRIES_ON } from './send-enquiry.js';
+import { showAccountLinks } from './account-menu.js';
+
 const $ = (selector) => document.querySelector(selector);
 const dialog = $('#enquiry');
 const form = $('#enquiry-form');
@@ -5,10 +8,11 @@ let returnFocus;
 const localDate = new Date();
 form.elements.date.min = `${localDate.getFullYear()}-${String(localDate.getMonth()+1).padStart(2,'0')}-${String(localDate.getDate()).padStart(2,'0')}`;
 $('#year').textContent = localDate.getFullYear();
-function openEnquiry(category) {
+showAccountLinks();
+export function openEnquiry(category) {
   returnFocus = document.activeElement;
   if (category) form.elements.category.value = category;
-  $('.form-status').textContent = '';
+  form.querySelector('.form-status').textContent = '';
   dialog.showModal();
   document.body.classList.add('dialog-open');
 }
@@ -16,16 +20,31 @@ document.querySelectorAll('.enquire').forEach(button=>button.addEventListener('c
 $('.dialog-close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('close',()=>{document.body.classList.remove('dialog-open');returnFocus?.focus();});
 dialog.addEventListener('click',event=>{if(event.target===dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();}});
-form.addEventListener('submit',event=>{
+form.addEventListener('submit',async event=>{
   event.preventDefault();
-  if(!form.reportValidity()) return;
-  const data=Object.fromEntries(new FormData(form));
-  const category=form.elements.category.selectedOptions[0]?.textContent||'Help me decide';
-  const brief=`JK ENTERPRISES — STORAGE ENQUIRY\n\nName: ${data.name}\nBusiness: ${data.business||'Not provided'}\nEmail: ${data.email}\nCategory: ${category}\nQuantity: ${data.quantity}\nPreferred arrival date: ${data.date}\n\nAdditional requirements:\n${data.notes||'None specified'}\n\nThis brief was prepared locally and has not been sent. Share it directly with JK Enterprises. Availability, suitability, operating specifications, and commercial terms must be confirmed before booking.\n`;
-  const url=URL.createObjectURL(new Blob([brief],{type:'text/plain;charset=utf-8'}));
-  const link=document.createElement('a'); link.href=url; link.download='JK-Enterprises-storage-enquiry.txt'; link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-  $('.form-status').textContent='Your storage brief is ready. Share the downloaded file with JK Enterprises to discuss availability. No enquiry has been sent.';
+  const {name,phone,business,email,quantity,date,notes,trap}=Object.fromEntries(new FormData(form));
+  const category=form.elements.category.value==='other'?'Not sure which storage':form.elements.category.selectedOptions[0].textContent;
+  const neededBy=new Date(`${date}T00:00`).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+  const details=`${category}, ${quantity}, needed by ${neededBy}${notes.trim()?`. Notes: ${notes}`:''}`;
+  const button=form.querySelector('[type=submit]');
+  const status=form.querySelector('.form-status');
+  // While sending is held back, the form makes a brief to download, as before.
+  if(!ENQUIRIES_ON){
+    const brief=`JK ENTERPRISES — STORAGE ENQUIRY\n\nName: ${name}\nPhone: ${phone}\nBusiness: ${business||'Not provided'}\nEmail: ${email||'Not provided'}\nCategory: ${category}\nQuantity: ${quantity}\nPreferred arrival date: ${neededBy}\n\nAdditional requirements:\n${notes||'None specified'}\n\nThis brief was prepared locally and has not been sent. Share it directly with JK Enterprises. Availability, suitability, operating specifications, and commercial terms must be confirmed before booking.\n`;
+    const url=URL.createObjectURL(new Blob([brief],{type:'text/plain;charset=utf-8'}));
+    const link=document.createElement('a'); link.href=url; link.download='JK-Enterprises-storage-enquiry.txt'; link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    status.textContent='Your storage brief is ready. Share the downloaded file with JK Enterprises on +91 95182 94533 to discuss availability. No enquiry has been sent.';
+    status.scrollIntoView({block:'nearest'});
+    return;
+  }
+  button.disabled=true;
+  status.textContent='Sending your enquiry…';
+  const sent=await sendEnquiry({type:'enquiry',name,phone,business,email,details,trap});
+  button.disabled=false;
+  if(sent) form.reset();
+  status.textContent=sent?'Thank you. JK Enterprises has received your enquiry.':'Your enquiry could not be sent. Please try again, or call JK Enterprises on +91 95182 94533.';
+  status.scrollIntoView({block:'nearest'});
 });
 $('.menu').addEventListener('click',()=>{const isOpen=$('#navigation').classList.toggle('open');$('.menu').setAttribute('aria-expanded',String(isOpen));$('.menu').setAttribute('aria-label',isOpen?'Close navigation':'Open navigation');});
 $('#navigation').addEventListener('click',event=>{if(event.target.closest('a')){$('#navigation').classList.remove('open');$('.menu').setAttribute('aria-expanded','false');$('.menu').setAttribute('aria-label','Open navigation');}});

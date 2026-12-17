@@ -1,0 +1,49 @@
+rules_version = '2';
+// Who can read and change what. See docs/superpowers/specs/2026-12-15-logins-design.md.
+// Tested by test/rules/firestore-rules.test.js (npm run test:rules).
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Only Google sign-ins with a verified email are trusted.
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function me() { return request.auth.token.email.lower(); }
+    function isAdmin() { return signedIn() && exists(/databases/$(db)/documents/admins/$(me())); }
+    function text(value, max) { return value is string && value.size() <= max; }
+
+    // A quotation from the estimate page, exactly as the page saves it. Only a
+    // Google sign-in can attach an email, and only its own.
+    function estimateShape(data) {
+      return data.keys().hasOnly(['source', 'status', 'customerEmail', 'name', 'phone', 'business', 'city',
+                                  'number', 'grandTotal', 'extrasTotal', 'snapshot', 'createdAt'])
+        && data.source == 'estimate' && data.status == 'sent' && data.createdAt == request.time
+        && text(data.name, 50) && data.name.size() > 0 && text(data.phone, 16) && text(data.business, 60)
+        && text(data.city, 60) && text(data.number, 40)
+        && data.grandTotal is int && data.grandTotal >= 0 && data.extrasTotal is int && data.extrasTotal >= 0
+        && data.snapshot is map
+        && data.customerEmail == (signedIn() ? me() : '');
+    }
+
+    // The admin list is changed only in the Firebase console.
+    match /admins/{email} {
+      allow get: if signedIn() && email == me();
+    }
+    match /bills/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /counters/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /quotations/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.customerEmail == me());
+      // The id of an estimate-page quotation is its code (see dist/codes.js).
+      allow create: if isAdmin() || (id.matches('^[2-9A-HJ-NP-Z]{10}$') && estimateShape(request.resource.data));
+      // Claiming: an unclaimed estimate-page quotation, by its code, into your own account, nothing else.
+      allow update: if isAdmin() || (signedIn() && resource.data.source == 'estimate' && resource.data.customerEmail == ''
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['customerEmail'])
+        && request.resource.data.customerEmail == me());
+      allow delete: if isAdmin();
+    }
+  }
+}

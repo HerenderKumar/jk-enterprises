@@ -1,0 +1,30 @@
+/* The login and account pages. */
+.account{min-height:62vh;display:grid;align-content:start;gap:28px}
+.account-card{max-width:560px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(24px,4vw,40px);display:grid;gap:16px;justify-items:start}
+.account-card p{color:var(--muted);margin:0;line-height:1.6}
+.account-card .eyebrow{color:var(--accent)}
+.account-status{min-height:1.6em}
+.account-status:empty{display:none}
+.button[disabled]{opacity:.6;cursor:progress}
+.account-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.account-head p{color:var(--muted);margin:8px 0 0}
+#quotation-list{display:grid;gap:16px}
+.quote-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);display:grid;gap:14px;justify-items:start}
+.quote-card header{display:flex;justify-content:space-between;gap:16px;width:100%;flex-wrap:wrap}
+.quote-card h2{font:500 22px/1.2 var(--display);letter-spacing:.02em;margin:0}
+.quote-meta,.quote-summary{color:var(--muted);margin:4px 0 0}
+.quote-summary{margin:0}
+.quote-total{font:500 24px/1.2 var(--display)}
+.order-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+.order-steps li{border-top:4px solid var(--line);padding-top:8px;font-size:14px;color:var(--muted)}
+.order-steps li.done{border-color:var(--accent);color:var(--ink)}
+.order-steps li[aria-current="step"]{font-weight:600}
+.account-empty{color:var(--muted);line-height:1.6;max-width:70ch}
+.account-empty a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.account-card h2{font:500 24px/1.2 var(--display);margin:0}
+.claim-field{display:grid;gap:8px;color:var(--muted);font-size:14px;width:min(100%,320px)}
+.claim-field input{font:600 18px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+@media (max-width:560px){.order-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.account .button.small{background:transparent;color:var(--ink);border:1px solid #ffffff4d;box-shadow:none}
+.account .button.small:hover{background:#ffffff14;border-color:#ffffff80}
+.account .button.small:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
