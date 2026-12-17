@@ -152,6 +152,51 @@ test('no ENZO name or model code anywhere on the site', () => {
   }
 });
 
-test('the login, account and Bills pages stay out of search results', () => {
-  for (const page of ['login.html', 'account.html', 'admin.html']) assert.match(read(page), /<meta name="robots" content="noindex/, page);
+test('the login, account, Bills and "page not found" pages stay out of search results', () => {
+  for (const page of ['login.html', 'account.html', 'admin.html', '404.html']) assert.match(read(page), /<meta name="robots" content="noindex/, page);
+});
+
+const SITE = 'https://jkcoldstorage.com/';
+const attribute = (html, pattern) => html.match(pattern)?.[1];
+
+test('every public page has a link preview and canonical address that match its own title and description', () => {
+  assert.ok(existsSync(new URL('../dist/images/share.jpg', import.meta.url)), 'the preview picture exists');
+  const descriptions = new Set();
+  for (const page of publicPages) {
+    const html = read(page);
+    const url = SITE + (page === 'index.html' ? '' : page);
+    const description = attribute(html, /<meta name="description" content="([^"]*)">/);
+    assert.equal(attribute(html, /<meta property="og:title" content="([^"]*)">/), attribute(html, /<title>([^<]*)<\/title>/), page);
+    assert.equal(attribute(html, /<meta property="og:description" content="([^"]*)">/), description, page);
+    assert.equal(attribute(html, /<meta property="og:url" content="([^"]*)">/), url, page);
+    assert.equal(attribute(html, /<link rel="canonical" href="([^"]*)">/), url, page);
+    assert.equal(attribute(html, /<meta property="og:image" content="([^"]*)">/), `${SITE}images/share.jpg`, page);
+    assert.match(html, /<meta name="twitter:card" content="summary_large_image">/, page);
+    descriptions.add(description);
+  }
+  assert.equal(descriptions.size, publicPages.length, 'each page has its own description');
+});
+
+test('the sitemap lists every public page and nothing else, and robots.txt points to it', () => {
+  const listed = [...read('sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)].map(([, url]) => url).sort();
+  assert.deepEqual(listed, publicPages.map(page => SITE + (page === 'index.html' ? '' : page)).sort());
+  assert.match(read('robots.txt'), /^Sitemap: https:\/\/jkcoldstorage\.com\/sitemap\.xml$/m);
+});
+
+test('the "page not found" page works at any address: no "./" links, and the usual menu and enquiry form', () => {
+  const html = read('404.html');
+  assert.doesNotMatch(html, /(?:href|src)="\.\//);
+  assert.doesNotMatch(html, /property="og:|rel="canonical"/);
+  assert.match(html, /<a class="button dark" href="\/">Back to the home page/);
+  assert.equal(dialog('404.html', 'enquiry'), dialog('index.html', 'enquiry'));
+  const menu = page => read(page).match(/<nav[\s\S]*?<\/nav>/)[0].replace(/ aria-current="page"/g, '');
+  assert.equal(menu('404.html'), menu('index.html').replaceAll('href="./', 'href="/'));
+});
+
+test('the home page tells Google the business name, address and phone', () => {
+  const data = JSON.parse(read('index.html').match(/<script type="application\/ld\+json">([^<]*)<\/script>/)[1]);
+  assert.equal(data['@type'], 'LocalBusiness');
+  assert.equal(data.url, SITE);
+  assert.equal(data.telephone, '+91 95182 94533');
+  assert.equal(data.address.addressLocality, 'Sonepat');
 });

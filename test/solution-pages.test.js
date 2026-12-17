@@ -10,7 +10,7 @@ const esc = text => text.replaceAll('&', '&amp;');
 
 test('dist matches the data (run npm run build:solutions)', () => {
   const site = renderSite(read('solutions.html'));
-  assert.deepEqual([...site.keys()].sort(), ['solutions.html', ...Object.values(CHAMBERS).map(chamber => chamber.page)].sort());
+  assert.deepEqual([...site.keys()].sort(), ['solutions.html', '404.html', 'sitemap.xml', ...Object.values(CHAMBERS).map(chamber => chamber.page)].sort());
   for (const [file, html] of site) {
     assert.ok(existsSync(new URL(`../dist/${file}`, import.meta.url)) && read(file) === html, `${file} is out of date: run npm run build:solutions`);
   }

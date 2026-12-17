@@ -1,13 +1,16 @@
 // Builds the "Our solutions" cards and credits, and one page per chamber, from
 // chamber-equipment.js and photo-credits.js. dist/solutions.html is the page
 // shell: its header, menu, footer and enquiry form are copied onto every
-// chamber page. Run: npm run build:solutions (test/solution-pages.test.js
+// chamber page and the "page not found" page (404.html). Also writes
+// sitemap.xml. Run: npm run build:solutions (test/solution-pages.test.js
 // fails when dist/ is out of date).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { EQUIPMENT, CHAMBERS, OVERALL, PANEL_NOTE, PHOTO_ALT, whyFor } from './chamber-equipment.js';
 import { CREDITS } from './photo-credits.js';
 
+// The live site's address, for canonical links and link previews.
+export const SITE = 'https://jkcoldstorage.com/';
 const escape = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const chamberPhoto = chamber => `./images/solutions/${chamber.image.file}`;
 
@@ -165,17 +168,47 @@ export function renderSite(solutionsHtml) {
   if (start < 0 || end < start) throw new Error('solutions.html has no <main id="main">');
   const site = new Map([['solutions.html', solutions]]);
   for (const [id, chamber] of entries) {
+    const title = escape(`${chamber.name} | JK Enterprises`);
+    const description = escape(`${chamber.name}: ${chamber.blurb} The cooler units, outdoor compressor units and control panels it needs, and why.`);
+    // The link preview (og:) and canonical address follow the page's own title, description and address.
     const head = solutions.slice(0, start)
-      .replace(/<title>[^<]*<\/title>/, () => `<title>${escape(chamber.name)} | JK Enterprises</title>`)
-      .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${escape(`${chamber.name}: ${chamber.blurb} The cooler units, outdoor compressor units and control panels it needs, and why.`)}">`)
+      .replace(/<title>[^<]*<\/title>/, () => `<title>${title}</title>`)
+      .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${description}">`)
+      .replace(/<meta property="og:title" content="[^"]*">/, () => `<meta property="og:title" content="${title}">`)
+      .replace(/<meta property="og:description" content="[^"]*">/, () => `<meta property="og:description" content="${description}">`)
+      .replace(/<meta property="og:url" content="[^"]*">/, () => `<meta property="og:url" content="${SITE}${chamber.page}">`)
+      .replace(/<link rel="canonical" href="[^"]*">/, () => `<link rel="canonical" href="${SITE}${chamber.page}">`)
       .replace(/ aria-current="page"/g, '');
     site.set(chamber.page, head + chamberMain(id, chamber) + solutions.slice(end));
   }
+  site.set('404.html', notFoundPage(solutions.slice(0, start), solutions.slice(end)));
+  site.set('sitemap.xml', sitemap(entries.map(([, chamber]) => chamber.page)));
   return site;
+}
+
+// GitHub Pages shows 404.html for any missing address, at that address, so every
+// link and file in it starts from the site root ("/") instead of "./". It is kept
+// out of search results and has no link preview.
+const NOT_FOUND_MAIN = `<main id="main"><section class="process wrap section" id="not-found"><div class="section-heading"><div><p class="eyebrow">ERROR 404</p><h1 class="page-title">Page not found</h1></div><p>This page has moved, or the link has a typo. <br>Try the menu above, or start again from the home page.</p></div><div class="cta-band"><div><span class="eyebrow">KEEP EXPLORING</span><h2>Cold storage,<br>built around you.</h2></div><a class="button dark" href="/">Back to the home page <span>↗</span></a></div></section></main>`;
+
+function notFoundPage(head, tail) {
+  const page = head
+    .replace(/<title>[^<]*<\/title>/, '<title>Page not found | JK Enterprises</title><meta name="robots" content="noindex">')
+    .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="This page of the JK Enterprises website could not be found.">')
+    .replace(/<link rel="canonical"[^>]*>\n?/, '')
+    .replace(/<meta (?:property="og:|name="twitter:)[^>]*>\n?/g, '')
+    .replace(/ aria-current="page"/g, '') + NOT_FOUND_MAIN + tail;
+  return page.replace(/(href|src)="\.\//g, '$1="/').replace(/"\.\/vendor\//g, '"/vendor/');
+}
+
+// Every public page; the login, account and bills pages are left out.
+function sitemap(chamberPages) {
+  const urls = ['', 'solutions.html', 'process.html', 'estimate.html', ...chamberPages];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(url => `  <url><loc>${SITE}${url}</loc></url>`).join('\n')}\n</urlset>\n`;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const dist = new URL('../dist/', import.meta.url);
   for (const [file, html] of renderSite(readFileSync(new URL('solutions.html', dist), 'utf8'))) writeFileSync(new URL(file, dist), html);
-  console.log(`Wrote solutions.html and ${Object.keys(CHAMBERS).length} chamber pages.`);
+  console.log(`Wrote solutions.html, ${Object.keys(CHAMBERS).length} chamber pages, 404.html and sitemap.xml.`);
 }
